@@ -3,7 +3,7 @@ Copyright (C) 2026 Pedro98XX (https://github.com/Pedro98XX) and the contributors
 
 Pedro98XX holds the copyright in his own part of this project. That is, except for the work of others named below:
   - the patches in patches/, except v1.1/0001 and v1.2/0001 by m-zeb, with the files they add: cpl_boost.c, cpl_boost.h, flip_pace.c, flip_pace.h,
-    aa_guidance.h, CPPlugin-hud.xml, hud_profile.py and the installer for Android Auto without CarPlay
+    aa_guidance.h, aa_song.h, hud_menu.h, hud_song.h, hud_limit.h (after mr-perfekt, see below), CPPlugin-hud.xml, hud_profile.py and the installer for Android Auto without CarPlay
   - the changes in androidauto/
   - tools/, tests/, docs/ and README.md
 Not his: the turn arrows and their pictures (also in docs/arrows.png). They are the work of m-zeb.
@@ -24,11 +24,15 @@ he allowed to be used here under GPL-3.0 (23 December 2026).
 
 The command of the countdown bar was found by FullBashes (https://github.com/FullBashes/bmw-cic-mmi).
 
+The speed limit sign (v1.6) follows bmw-e60-hud-sli by mr-perfekt (https://github.com/mr-perfekt/bmw-e60-hud-sli, GPL-3.0): the idea,
+the ring, where the limit is read and what its numbers mean. The digits and the rest of the code are Pedro98XX's. Showing the song in
+the display was inspired by his bmw-e60-hud-info and by FullBashes; it is done in another way here, without their code.
+
 The folder androidauto/ and the files androidauto-hud-v1.*.zip are NOT under GPL-3.0: they change
 AAPlugin by josemalm32 and are under the PolyForm Noncommercial License 1.0.0, see androidauto/NOTICE.md.
 They are a separate library; the two parts only share a small memory area with the guidance.
 
-carplay-hud-v1.5.*.zip holds both, too: CPL/cicaalive is a standalone program derived from AAPlugin (source: cpl/src/dsp/ of
+carplay-hud-v1.5.*.zip and carplay-hud-v1.6.zip hold both, too: CPL/cicaalive is a standalone program derived from AAPlugin (source: cpl/src/dsp/ of
 bmw-cic-mmi and androidauto/cicaalive/) under the PolyForm Noncommercial License 1.0.0, everything else is under GPL-3.0.
 So that whole file may only be used noncommercially, too.
 

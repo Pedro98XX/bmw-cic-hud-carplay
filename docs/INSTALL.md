@@ -12,7 +12,8 @@
 | Your CarPlay version | File | Status |
 |---|---|---|
 | **2026.12.19-pr2** | `carplay-hud-v1.3.zip` | proven, Android Auto with Google Maps tested in an E60 |
-| **2026.12.19-pr2** | `carplay-hud-v1.5.1.zip` | new, this build has not been tested in a car yet |
+| **2026.12.19** | `carplay-hud-v1.6.zip` | pre-release, this build has not been tested in a car yet |
+| **2026.12.19-pr2** | `carplay-hud-v1.5.1.zip` | this build has not been tested in a car yet |
 | **2026.12.16** | `carplay-hud-v1.1.zip` | Apple Maps tested on the road in an E60 |
 
 If they do not match, CarPlay says [Unsupported Install](#carplay-says-unsupported-install). None of these files is made for
@@ -25,6 +26,7 @@ other versions such as 2026.12.19-pr1.
 | `B1107-501-1121A` | tested in an E60 with the factory HUD, and in an E70 with v1.2 according to a report |
 | `B1107-501-1123B` | the check should pass, **not** tested with a head-up display |
 | `B1107-501-1123S` | from v1.2 on, for example F10, F13, F30 with CIC. According to reports v1.4 works in an F13, and v1.3 with CarPlay in an [F02](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/4) whose version is not known |
+| `B1009-500-1019C` | from v1.6 on, E60, E61 and E9x from 2010. Arrow, street, distance and bar, no sign. Not checked in any car |
 | any other | stays off. The version would have to be added first |
 
 A CIC of the "Asn" variant (for example from the Middle East) has a different navigation program. The head-up display stays off there even
@@ -41,7 +43,8 @@ the install menu; the version is then in `CICVER/L6Version.txt`. Never pass on `
 
 1. **Backup:** copy everything on your CarPlay stick to a folder on your PC. You need it for the way back.
 2. Download the file that fits and unpack it: [`carplay-hud-v1.3.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/carplay-hud-v1.3.zip),
-   [`carplay-hud-v1.5.1.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/carplay-hud-v1.5.1.zip) or
+   [`carplay-hud-v1.5.1.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/carplay-hud-v1.5.1.zip),
+   [`carplay-hud-v1.6.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/carplay-hud-v1.6.zip) or
    [`carplay-hud-v1.1.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/download/V1.1/carplay-hud-v1.1.zip).
 3. Copy the contents to the stick and let them **overwrite** existing files. This replaces `CPL/libcicplay.so`, from
    v1.3 on also `CPL/CPPlugin.so` and `CPL/CPPlugin.xml`, from v1.5 on also `CPL/cicaalive`, and `CPLSET/switches.list`, and adds `CPLSET/arrows.on`. Everything else stays, including your `MFI` folder.
@@ -55,10 +58,10 @@ Android Auto stick does not have to go into the car again.
 **From v1.3 to v1.5:** the same way. The Android Auto stick does not have to go into the car again here either. Keep the backup of your stick in case you want
 to go back.
 
-**Bar off:** put a file `arrows-bar.off` containing `1` into `CPLSET` on the stick.
+**Bar off (up to v1.5.1, from v1.6 on the CIC):** put a file `arrows-bar.off` containing `1` into `CPLSET` on the stick.
 
 **F model:** from v1.5.1 on the street name shows up by itself, cut to fit the short line of the F models. With CarPlay this is not confirmed in any car
-yet. If it is in the way in your car, put a file `street.off` containing `1` into `CPLSET` on the stick. In v1.2 to v1.5 it is off, there the file
+yet. If it is in the way in your car, put a file `street.off` containing `1` into `CPLSET` on the stick; from v1.6 on you switch it off on the CIC. In v1.2 to v1.5 it is off, there the file
 `street.on` containing `1` switches it on. The E60 needs neither.
 
 ### Options from v1.5 on
@@ -68,7 +71,7 @@ at the next update, the option is off again.
 
 | File | Content | What it does |
 |---|---|---|
-| `boost.on` | `1` | boost gauge while no route is active. Only for the **M57 with DDE 6**, for example the E60 535d. With any other engine it stays off. After the start it can take one or two minutes to show up |
+| `boost.on` | `1` | (from v1.6 on the CIC) boost gauge while no route is active. Only for the **M57 with DDE 6**, for example the E60 535d. With any other engine it stays off. After the start it can take one or two minutes to show up |
 | `arrows-own.on` | `1` | makes the areas in the head-up display itself if BMW's navigation never does. An experiment, not confirmed in any car. Check the [coding](#coding-the-head-up-display-correctly-e60-e61-e63-e64) first |
 | `sound.txt` | `300 16` | the old, larger sound buffer. Only if CarPlay's sound breaks up |
 | `pace.txt` | `0` | shows every picture at once as in v1.3. Only if the picture stutters |
@@ -76,17 +79,45 @@ at the next update, the option is off again.
 The gauge asks the engine's control unit through the CIC's own diagnostic service, about four times a second and only while the engine runs. It only
 reads. In a parked car it stops after 10 minutes, so that it does not drain the battery.
 
+### Options from v1.6 on
+
+From v1.6 on you set up the head-up display on the CIC: **Settings > HUD Settings**. It takes effect within a second or two and stays that way at the next update.
+
+| Row | At first | What it does |
+|---|---|---|
+| **Speed Limit Info** | Off | Speed limit sign. **Always**: when the map knows a limit. **Only with a route**: only beside the arrow of a route from the phone. Only with `B1107` and a map in BMW's navigation. **The sign on the road counts**, the map knows neither road works nor variable signs |
+| **Song in the HUD** | off | Title and artist from CarPlay or Android Auto while no route is active. With Android Auto, plug the phone in again afterwards; it also needs the file from [section 3](#3-android-auto-in-the-head-up-display-from-v12-on). A new song is there for 8 seconds, then the boost gauge comes back. Without the gauge the title stays |
+| **Bar beside the arrow** | on | counts down the last kilometre |
+| **Boost gauge** | off | while no route is active. Only for the **M57 with DDE 6**, otherwise it stays off |
+| **Street name** | on | F models only |
+| **Larger** | off | F models: arrow and sign larger. It changes nothing in an E60 |
+
+The last line shows the state, for example "Waiting for the phone" or "BMW's route goes first". It is read when the page opens.
+
+What you had set with `boost.on`, `arrows-bar.off` or `street.off` still counts and shows on the page. These three files are no longer read from the stick.
+`arrows-own.on`, `sound.txt` and `pace.txt` are still files only, see above.
+
+In F models the sign and the street name together have not been checked in any car. If they get in each other's way, switch the street name off.
+
 ## 3. Android Auto in the head-up display (from v1.2 on)
 
 Only needed if you also have Android Auto on the CIC. You need:
 
-- section 2 done with **v1.3 or v1.5**. The CarPlay part does the drawing, you do not need an iPhone for this
-- [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in exactly version **1.1.3**, installed and working
+- section 2 done with **v1.3, v1.5 or v1.6**. The CarPlay part does the drawing, you do not need an iPhone for this
+- [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in exactly version **1.1.3**, installed and working; with v1.6 **1.1.4-rc2** works, too
 
 How to do it:
 
 1. Back up the contents of your Android Auto stick to your PC.
-2. Download [`androidauto-hud-v1.3.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-v1.3.zip) and unpack it.
+2. Download the file that fits and unpack it:
+
+   | Your CarPlay part | AAPlugin | File |
+   |---|---|---|
+   | v1.6 | 1.1.3 | [`androidauto-hud-v1.6.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-v1.6.zip), with title and artist |
+   | v1.6 | 1.1.4-rc2 | [`androidauto-hud-v1.6-aa1.1.4-rc2.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-v1.6-aa1.1.4-rc2.zip), with title and artist |
+   | v1.3 or v1.5 | 1.1.3 | [`androidauto-hud-v1.3.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-v1.3.zip) |
+
+   The files of v1.6 have not been checked in any car.
 3. Copy the contents to the **Android Auto stick** and let them overwrite. Only `AAP/libcicaa.so` is replaced.
 4. Park the car, disconnect the phone, let the head unit start up completely, plug the stick in and wait until the head unit has
    restarted.
@@ -165,19 +196,19 @@ Then choose **Update CarPlay** as for the installation.
 
 ## 6. Android Auto only, without CarPlay (v1.4)
 
-This applies to v1.5, too. For a CIC that only has Android Auto. You do not need CarPlay, an iPhone or MFi files. If you have CarPlay, use
+This applies to v1.5 and v1.6, too. For a CIC that only has Android Auto. You do not need CarPlay, an iPhone or MFi files. If you have CarPlay, use
 [section 2](#2-installation) and [section 3](#3-android-auto-in-the-head-up-display-from-v12-on) instead.
 
 **What you need**
 
-- CIC HIGH with HmiMain `B1107-501-1121A`, `-1123B` or `-1123S`. `-1123B` is not confirmed in a car yet
+- CIC HIGH with HmiMain `B1107-501-1121A`, `-1123B` or `-1123S`, from v1.6 on also `B1009-500-1019C` (no sign). `-1123B` and `-1019C` are not confirmed in a car yet
 - an original BMW head-up display, from the factory or retrofitted, coded with `NAVI_AUSSTATTUNG = low_guiding` (E60/E61/E63/E64). Not checked yet with this version: a BMW navigation that is not activated (FSC)
-- [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in exactly version **1.1.3**, installed and working
+- [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in exactly version **1.1.3**, installed and working; with v1.6 **1.1.4-rc2** works, too
 
 **Installation**
 
 1. Download [`androidauto-hud-only-v1.4.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-only-v1.4.zip) (tested in an E61 and an F13) or
-   [`androidauto-hud-only-v1.5.1.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-only-v1.5.1.zip) (new, not tested in a car yet) and unpack it. v1.5.1 simply goes over v1.4.
+   [`androidauto-hud-only-v1.6.zip`](https://github.com/Pedro98XX/bmw-cic-hud-carplay/raw/main/download/androidauto-hud-only-v1.6.zip) (pre-release, not tested in a car yet) and unpack it. v1.6 simply goes over v1.4 or v1.5.
 2. Copy the contents to an empty FAT32 stick. Do not use your Android Auto stick, files on it would be overwritten. `copie_scr.sh` must be in the
    main folder.
 3. Park the car, disconnect the phone, ignition or engine on, and wait about 2 minutes until the CIC has started completely.
@@ -185,13 +216,15 @@ This applies to v1.5, too. For a CIC that only has Android Auto. You do not need
    until then. If it says "INSTALL FAILED", the reason is on the screen and the car stays as it was.
 5. Take the stick out, connect Android Auto and start a route in Google Maps. After a cold start it can take up to 3 minutes.
 
-The Multimedia menu now has **HUD Android Auto**. There you set the bar, the street name for F models and the logs. The last lines say what the
+**v1.6:** the CIC's **Settings** now have **HUD Settings**, with everything from the [table above](#options-from-v16-on), and logs and the version.
+
+**v1.4 and v1.5:** the Multimedia menu now has **HUD Android Auto**. There you set the bar, the street name for F models and the logs. The last lines say what the
 current status is, for example "BMW's navigation is active and goes first".
 
-**Boost gauge (v1.5, only the M57 with DDE 6):** before you plug the stick in, put an empty file `boost.on` into its folder `HUD`. `boost.off` takes it away
+**Boost gauge (only the M57 with DDE 6):** with v1.6 on the page HUD Settings. With v1.5, before you plug the stick in, put an empty file `boost.on` into its folder `HUD`. `boost.off` takes it away
 again. `arrows-own.on` works the same way, see [options](#options-from-v15-on).
 
-**Logs:** tick "Write logs", drive, plug the stick in again. They are then in `HUDLOGS`. Look through them before you pass them on, they can contain
+**Logs:** tick "Write logs" or "Logs", drive, plug the stick in again. They are then in `HUDLOGS`. Look through them before you pass them on, they can contain
 street names.
 
 **Way back:** put an empty file `REMOVE.txt` into the main folder of the stick and plug it in. Do this before you install CarPlay or another

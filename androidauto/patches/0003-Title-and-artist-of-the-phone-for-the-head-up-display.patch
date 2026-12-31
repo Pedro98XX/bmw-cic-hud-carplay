@@ -1,0 +1,332 @@
+From a099f0e2e7e6e48bb2bba52c3d24d2c14a7c3d86 Mon Sep 17 00:00:00 2001
+From: Pedro98XX <372350114+Pedro98XX@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:07:33 +0100
+Subject: [PATCH] Title and artist of the phone for the head-up display
+ (channel 9 -> /cicaa_lied)
+
+---
+ src/common/aa_song_shm.h |  15 ++++++
+ src/common/aap_paths.h   |   1 +
+ src/libcicaa/aa_core.c   |  11 +++-
+ src/libcicaa/aa_song.h   | 109 +++++++++++++++++++++++++++++++++++++++
+ tools/test_song.py       |  80 ++++++++++++++++++++++++++++
+ 5 files changed, 214 insertions(+), 2 deletions(-)
+ create mode 100644 src/common/aa_song_shm.h
+ create mode 100644 src/libcicaa/aa_song.h
+ create mode 100644 tools/test_song.py
+
+diff --git a/src/common/aa_song_shm.h b/src/common/aa_song_shm.h
+new file mode 100644
+index 0000000..74f8250
+--- /dev/null
++++ b/src/common/aa_song_shm.h
+@@ -0,0 +1,15 @@
++/* What the phone plays, for the head-up display: libcicaa.so (the only writer) -> libcicplay.so, as aa_nav_shm.h does it with
++ * the guidance. seq must be even and the same before and after a copy; alive_ms is renewed about every second while a session
++ * runs, 0: none. Times: CLOCK_MONOTONIC in ms, low 32 bits. */
++#ifndef AA_SONG_SHM_H
++#define AA_SONG_SHM_H
++#define AA_SONG_NAME  "/cicaa_lied"
++#define AA_SONG_MAGIC 0x31534e41u                 /* 'ANS1' */
++struct aa_song_shm {
++    unsigned magic, size;
++    unsigned seq;
++    unsigned alive_ms;
++    int state;                                    /* 1 stopped, 2 playing, 3 paused, 0 not said yet */
++    char title[128], artist[128];                 /* UTF-8, may be empty */
++};
++#endif
+diff --git a/src/common/aap_paths.h b/src/common/aap_paths.h
+index 068a2c0..a0d23b0 100644
+--- a/src/common/aap_paths.h
++++ b/src/common/aap_paths.h
+@@ -8,6 +8,7 @@
+ #define AAP_DIR       "/mnt/hbdebug/aap"            /* HDD: binaries + certificate (installer) */
+ #define AAP_HUD_ON    "/mnt/hbdebug/cpl/arrows.on"    /* CarPlay's switch for the arrows: the phone is asked for its guidance too */
+ #define AAP_HUD_OFF   "/mnt/hbdebug/cpl/aaarrows.off" /* ... but not from Android Auto */
++#define AAP_SONG_ON   "/mnt/hbdebug/cpl/song.on"      /* the page HUD Settings: title and artist in the display, so the phone is asked for them */
+ #define AAP_HD_ON   AAP_DIR "/hd.on" /* installed after a verified C1A or C13 HD patch */
+ #define AAP_SD_ONLY "/dev/shmem/aap.sd-only" /* retry SD on next connection until reboot */
+ #define AAP_LOADED  "/dev/shmem/aap.loaded"  /* plugin created in this boot (RAM): installer's connector check */
+diff --git a/src/libcicaa/aa_core.c b/src/libcicaa/aa_core.c
+index d7b0636..3317076 100644
+--- a/src/libcicaa/aa_core.c
++++ b/src/libcicaa/aa_core.c
+@@ -29,7 +29,7 @@
+ #include "mbedtls/pk.h"
+ #include "mbedtls/error.h"
+ 
+-enum { CH_CONTROL = 0, CH_INPUT = 1, CH_SENSOR = 2, CH_VIDEO = 3 };
++enum { CH_CONTROL = 0, CH_INPUT = 1, CH_SENSOR = 2, CH_VIDEO = 3, CH_SONG = 9 /* aa_song.h */ };
+ enum { F_FIRST = 1, F_LAST = 2, F_COMPLETE = 3, F_CONTROL = 4, F_ENC = 8 };
+ enum { M_VER_REQ = 1, M_VER_RESP = 2, M_SSL = 3, M_AUTH = 4, M_SD_REQ = 5, M_SD_RESP = 6,
+        M_CH_OPEN_REQ = 7, M_CH_OPEN_RESP = 8, M_PING_REQ = 0x0b, M_PING_RESP = 0x0c,
+@@ -43,6 +43,7 @@ enum { AV_MEDIA_TS = 0x0000, AV_MEDIA = 0x0001, AV_SETUP_REQ = 0x8000, AV_START
+        INPUT_BINDING_REQ = 0x8002, INPUT_BINDING_RESP = 0x8003 };
+ 
+ #define RXCAP 262144
++#define SONG_KEEP 4096   /* aa_song.h: of a message in parts on that channel the beginning */
+ typedef struct {
+     aa_transport_t *t;
+     aa_log_fn lg;
+@@ -168,6 +169,7 @@ static int send_msg(aa_t *a, int ch, int ctrl, int msgid, const unsigned char *b
+ static unsigned long long mono_us(void);
+ #include "aa_audio.h"
+ #include "aa_nav.h"
++#include "aa_song.h"
+ 
+ /* 1 complete message, 0 timeout, <0 error. Short live polls can also
+  * return 2 at a video fragment boundary to service input and ACKs. */
+@@ -225,6 +227,7 @@ static int read_msg(aa_t *a, int timeout_ms)
+                 }
+                 a->msg = a->frag[ch].data;
+                 a->msgn = a->frag[ch].n;
++                if (ch == CH_SONG && a->msgn > SONG_KEEP) a->msgn = SONG_KEEP;      /* the cover: decrypted, as the order of the records wants it, and thrown away */
+             }
+             if (ch == CH_VIDEO && (fl & F_FIRST)) {
+                 if (single) { a->video_first = mono_us(); a->tls_us = 0; }
+@@ -475,6 +478,7 @@ static int send_sd_response(aa_t *a)
+     pb_u(&ch, 1, CH_INPUT); pb_msg(&ch, 4, &sub); pb_msg(&sd, 1, &ch);
+     audio_discovery(&sd);
+     nav_discovery(a, &sd);
++    song_discovery(a, &sd);
+     pb_str(&sd, 2, "CIC");            /* head_unit_name */
+     pb_str(&sd, 3, "BMW CIC");        /* car_model */
+     pb_str(&sd, 4, "2010");           /* car_year */
+@@ -737,6 +741,7 @@ static void input_drain(aa_t *a)
+     mic_poll(a);
+     vack_poll(a);
+     nav_alive();
++    song_alive();
+     {   /* IDR request of a (re)attached cicaalive: answered here, every <= 100 ms. 1.0 only
+            checked it in on_video(), i.e. when the phone sent a frame - which it does not do
+            while the screen is static, so the picture stayed black after a display restart. */
+@@ -766,7 +771,7 @@ static int dispatch(aa_t *a, int *stage, char *summary, size_t sn)
+     if (aa_audio[0].active && ch == CH_VIDEO && (id == AV_MEDIA || id == AV_MEDIA_TS))
+         music.video += n;
+     if (!((ch == CH_VIDEO || (ch >= 4 && ch <= 6)) &&
+-          (id == AV_MEDIA || id == AV_MEDIA_TS)) && !(ch == CH_NAV && !(a->msg_flags & F_CONTROL)))
++          (id == AV_MEDIA || id == AV_MEDIA_TS)) && !((ch == CH_NAV || ch == CH_SONG) && !(a->msg_flags & F_CONTROL)))
+         a->lg("AA rx ch=%d flags=0x%02x msg=0x%04x %s len=%u", ch, a->msg_flags, id,
+               ch == CH_CONTROL || (a->msg_flags & F_CONTROL) ? ctlname(id) : "service", (unsigned)n);
+     if ((a->msg_flags & F_CONTROL) && id == M_CH_OPEN_REQ) {     /* channel open on service channel */
+@@ -820,6 +825,7 @@ static int dispatch(aa_t *a, int *stage, char *summary, size_t sn)
+     if (ch >= 4 && ch <= 6) return audio_dispatch(a,ch,id,b,n);
+     if (ch == 7) return microphone_dispatch(a,id,b,n);
+     if (ch == CH_NAV) { nav_dispatch(a, id, b, n); return 0; }
++    if (ch == CH_SONG) { song_dispatch(a, id, b, n); return 0; }
+     if (ch == CH_SENSOR && id == SENSOR_START_REQ) {
+         pb_u(&r, 1, 0);
+         send_msg(a, CH_SENSOR, 0, SENSOR_START_RESP, r.b, r.n);
+@@ -1046,6 +1052,7 @@ out:
+     }
+     if (aa_audio[0].active) music_report(a, mono_us());
+     nav_end();
++    song_end();
+     mic_session_end();
+     audio_close();
+     av_close();
+diff --git a/src/libcicaa/aa_song.h b/src/libcicaa/aa_song.h
+new file mode 100644
+index 0000000..7952717
+--- /dev/null
++++ b/src/libcicaa/aa_song.h
+@@ -0,0 +1,109 @@
++/* Media playback status service (channel 9): title and artist of what the phone plays, for the head-up display.
++ * Included by aa_core.c behind aa_nav.h, whose readers it uses. Announced only with the song switched on in the CIC (AAP_SONG_ON) and the
++ * arrows' switch (AAP_HUD_ON); the phone learns of it at its next Connect. What it says goes to shared memory (aa_song_shm.h).
++ *
++ * Messages (numbers and fields as other open-source head units have them, opencardev/aasdk: service/mediaplayback):
++ *   0x8001 status            {1 state: 1 stopped, 2 playing, 3 paused, 3 seconds played}      about once a second
++ *   0x8003 what it is        {1 song, 2 artist, 3 album, 4 the cover as a picture file}
++ * The cover can be larger than a message may be here, and nobody needs it: of a message in parts only the beginning, where the texts
++ * are, is kept (SONG_KEEP, read_msg). Titles are never logged. */
++#include "aa_song_shm.h"
++
++enum { SONG_STATUS = 0x8001, SONG_DATA = 0x8003 };
++
++static struct {
++    struct aa_song_shm now;
++    volatile struct aa_song_shm *out;
++    int on;
++    unsigned renewed, count;
++} g_song;
++
++static void song_publish(void)
++{
++    volatile struct aa_song_shm *o = g_song.out;
++    const unsigned char *from = (const unsigned char *)&g_song.now;
++    volatile unsigned char *to = (volatile unsigned char *)o;
++    size_t i;
++    unsigned seq;
++    if (!o) return;
++    seq = o->seq | 1u;
++    o->seq = seq;                                 /* odd: being written */
++    __asm__ __volatile__("" ::: "memory");
++    for (i = offsetof(struct aa_song_shm, alive_ms); i < sizeof g_song.now; ++i) to[i] = from[i];
++    __asm__ __volatile__("" ::: "memory");
++    o->seq = seq + 1u;
++}
++
++#ifndef CICAA_HOST_TEST
++static volatile struct aa_song_shm *song_map(void)
++{
++    void *m;
++    int fd = shm_open(AA_SONG_NAME, O_RDWR | O_CREAT, 0644);
++    if (fd < 0) return 0;
++    m = ftruncate(fd, 4096) ? MAP_FAILED :
++        mmap(0, sizeof(struct aa_song_shm), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    close(fd);
++    return m == MAP_FAILED ? 0 : (volatile struct aa_song_shm *)m;
++}
++#else
++static struct aa_song_shm g_song_test_shm;
++static volatile struct aa_song_shm *song_map(void) { return &g_song_test_shm; }
++#endif
++
++/* Service discovery: Service{1 channel, 9 media playback status {}}. */
++static void song_discovery(aa_t *a, pb_t *sd)
++{
++    pb_t ch, sub;
++    memset(&g_song.now, 0, sizeof g_song.now);
++    g_song.count = 0;
++    g_song.on = access(AAP_SONG_ON, F_OK) == 0 && access(AAP_HUD_ON, F_OK) == 0;
++    if (g_song.on && !g_song.out && (g_song.out = song_map()) != 0) {
++        g_song.out->magic = AA_SONG_MAGIC;
++        g_song.out->size = sizeof(struct aa_song_shm);
++    }
++    if (!g_song.out) g_song.on = 0;
++    a->lg("HUD song service %s", g_song.on ? "announced" : "off");
++    if (!g_song.on) return;
++    memset(&ch, 0, sizeof ch); memset(&sub, 0, sizeof sub);
++    pb_u(&ch, 1, CH_SONG); pb_msg(&ch, 9, &sub); pb_msg(sd, 1, &ch);
++}
++
++/* Every pass of the session's loop, as nav_alive. */
++static void song_alive(void)
++{
++    unsigned now;
++    if (!g_song.on) return;
++    now = nav_ms();
++    if (g_song.now.alive_ms && now - g_song.renewed < 900u) return;
++    g_song.renewed = g_song.now.alive_ms = now;
++    song_publish();
++}
++static void song_end(void)
++{
++    if (!g_song.out) return;
++    memset(&g_song.now, 0, sizeof g_song.now);
++    song_publish();
++    g_song.on = 0;
++}
++
++static void song_dispatch(aa_t *a, int id, const unsigned char *b, size_t n)
++{
++    struct aa_song_shm *g = &g_song.now;
++    if (!g_song.on) return;
++    if (id == SONG_STATUS) {
++        int state = nav_int(b, n, 1, 0, 3, g->state);
++        if (state == g->state) return;            /* the seconds only */
++        g->state = state;
++    } else if (id == SONG_DATA) {
++        nav_text(b, n, 1, g->title, sizeof g->title);
++        nav_text(b, n, 2, g->artist, sizeof g->artist);
++    } else {
++        a->lg("HUD song: message 0x%04x not known, %u bytes", id, (unsigned)n);
++        return;
++    }
++    if (g_song.count < 60) {
++        ++g_song.count;
++        a->lg("HUD song 0x%04x: state=%d title=%u artist=%u characters", id, g->state, (unsigned)strlen(g->title), (unsigned)strlen(g->artist));
++    }
++    song_publish();
++}
+diff --git a/tools/test_song.py b/tools/test_song.py
+new file mode 100644
+index 0000000..967ab39
+--- /dev/null
++++ b/tools/test_song.py
+@@ -0,0 +1,80 @@
++"""The song service: a message with a cover far over RXCAP arrives with title and artist, and nothing of the session breaks."""
++from pathlib import Path
++import subprocess, tempfile
++src = Path(__file__).resolve().parents[1] / "src/libcicaa"
++rx = (Path(__file__).resolve().parent / "test_aa_rx_pts.py").read_text()
++code = rx[rx.index('code = r"""'):rx.index("static void frame(int ch")]
++env = {"__file__": str(Path(__file__).resolve().parent / "test_aa_rx_pts.py")}
++exec(rx[:rx.index("core = ")], env); env["core"] = "libcicaa/aa_core.c"
++exec(code + '"""\n', env)
++core = (src / "aa_core.c").read_text()
++pb = core[core.index("typedef struct { unsigned char b["):core.index("/* ---------------- TLS BIO")] if "typedef struct { unsigned char b[" in core else None
++nav = (src / "aa_nav.h").read_text(); nav = nav[nav.index("/* One field of a message"):nav.index("static void nav_publish")]
++song = (src / "aa_song.h").read_text(); shm = (src.parent / "common/aa_song_shm.h").read_text()
++code = env["code"].replace("#include <stdio.h>", "#include <stdio.h>\n#include <stddef.h>", 1) + r"""
++#define CICAA_HOST_TEST
++#undef open
++#undef close
++#define F_OK 0
++#define AAP_SONG_ON "song.on"
++#define AAP_HUD_ON "arrows.on"
++static int switched = 1;
++static int access(const char *p, int m) { return switched ? 0 : -1; }
++typedef struct { unsigned char b[64]; size_t n; } pb_t;
++static void pb_u(pb_t *p, int f, unsigned long v) { p->b[p->n++] = (unsigned char)(f << 3); p->b[p->n++] = (unsigned char)v; }
++static void pb_msg(pb_t *p, int f, const pb_t *m) { p->b[p->n++] = (unsigned char)(f << 3 | 2); p->b[p->n++] = (unsigned char)m->n; memcpy(p->b + p->n, m->b, m->n); p->n += m->n; }
++static unsigned nav_ms(void) { return 5000; }
++""" + shm + nav + song.replace('#include "aa_song_shm.h"', "") + r"""
++static void part(int ch, int fl, const unsigned char *d, size_t n, size_t total) {
++    size_t hdr = (fl & 3) == F_FIRST ? 8 : 4;
++    unsigned char *p = a.rx + a.rxn;
++    assert(a.rxn + hdr + n <= RXCAP);
++    p[0] = ch; p[1] = fl; p[2] = n >> 8; p[3] = n;
++    if (hdr == 8) { p[4] = total >> 24; p[5] = total >> 16; p[6] = total >> 8; p[7] = total; }
++    memcpy(p + hdr, d, n); a.rxn += hdr + n;
++}
++static unsigned char m[900000];
++static size_t song_message(const char *t, const char *s, size_t cover) {
++    size_t n = 0, l; m[n++] = 0x80; m[n++] = 0x03;
++    if (t) { m[n++] = 1 << 3 | 2; m[n++] = strlen(t); memcpy(m + n, t, strlen(t)); n += strlen(t); }
++    if (s) { m[n++] = 2 << 3 | 2; m[n++] = strlen(s); memcpy(m + n, s, strlen(s)); n += strlen(s); }
++    if (cover) { m[n++] = 4 << 3 | 2; for (l = cover; l > 127; l >>= 7) m[n++] = (unsigned char)(l | 128); m[n++] = (unsigned char)l; memset(m + n, 0x12, cover); n += cover; }
++    m[n++] = 6 << 3; m[n++] = 90;
++    return n;
++}
++static void sent(size_t n) {
++    size_t at = 0; int got = 0;
++    while (at < n) {
++        size_t k = n - at > 16000 ? 16000 : n - at;
++        int fl = (at ? 0 : F_FIRST) | (at + k == n ? F_LAST : 0);
++        part(CH_SONG, fl, m + at, k, n); at += k;
++        got = read_msg(&a, 0);
++        assert(got == (at == n));
++        assert(a.frag[CH_SONG].n <= SONG_KEEP + 16000);
++    }
++    assert(got == 1 && a.msg_ch == CH_SONG);
++    song_dispatch(&a, a.msg[0] << 8 | a.msg[1], a.msg + 2, a.msgn - 2);
++}
++static int none(void *ctx, unsigned char *b, int n, int ms) { return 0; }
++int main(void) {
++    static aa_transport_t t; pb_t sd; unsigned char st[4] = {0x80, 1, 8, 2};
++    struct aa_song_shm *g = &g_song_test_shm;
++    t.recv = none; a.t = &t; a.lg = quiet; a.vfd = a.cfd = -1;
++    memset(&sd, 0, sizeof sd); switched = 0; song_discovery(&a, &sd); assert(!sd.n);        /* switched off: the phone hears nothing of it */
++    switched = 1; song_discovery(&a, &sd);
++    assert(sd.n == 6 && !memcmp(sd.b, "\x0a\x04\x08\x09\x4a\x00", 6) && g->magic == AA_SONG_MAGIC);
++    part(CH_SONG, F_COMPLETE, st, 4, 0); assert(read_msg(&a, 0) == 1); song_dispatch(&a, 0x8001, a.msg + 2, a.msgn - 2); assert(g->state == 2);
++    sent(song_message("Titel eins", "Jemand", 0)); assert(!strcmp(g->title, "Titel eins") && !strcmp(g->artist, "Jemand"));
++    sent(song_message("Titel zwei", "K\xc3\xbcnstler", 700000)); assert(!strcmp(g->title, "Titel zwei") && !strcmp(g->artist, "K\xc3\xbcnstler"));
++    sent(song_message("Nur Titel", 0, 300000)); assert(!strcmp(g->title, "Nur Titel") && !g->artist[0]);
++    sent(song_message(0, 0, 0)); assert(!g->title[0] && !g->artist[0]);
++    { unsigned r = 7; int i, k; for (i = 0; i < 200000; ++i) { static unsigned char z[80]; int n; r = r * 1103515245 + 12345; n = (r >> 16) % 80; for (k = 0; k < n; ++k) { r = r * 1103515245 + 12345; z[k] = r >> 16; } song_dispatch(&a, 0x8001 + (i & 2), z, n); assert(memchr(g->title, 0, 128) && memchr(g->artist, 0, 128) && !(g->seq & 1)); } }
++    song_end(); assert(!g->alive_ms && !g->title[0]);
++    puts("PASS song service: announced only when on, covers of any size, broken messages");
++    return 0;
++}
++"""
++with tempfile.TemporaryDirectory() as tmp:
++    exe = Path(tmp) / "song"
++    subprocess.run(["gcc", "-std=gnu99", "-w", "-g", "-fsanitize=address,undefined", "-x", "c", "-", "-o", exe], input=code.encode(), check=True)
++    subprocess.run([exe], check=True)
+-- 
+2.43.0
+

@@ -7,19 +7,21 @@ Pfeil, Straßenname und Entfernung. Gebaut als Erweiterung des CarPlay-Plugins a
 [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), für Android Auto zusammen mit
 [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto).
 
-**Welche Version?** Mit CarPlay auf dem CIC v1.3, nur mit Android Auto, ohne CarPlay, v1.4. Beide sind im Auto bewährt. Neu ist **v1.5.1** für
-beide Fälle: Sie lohnt sich vor allem für F-Modelle und wenn du etwas ausprobieren willst.
+**Welche Version?** Mit CarPlay auf dem CIC v1.3, nur mit Android Auto, ohne CarPlay, v1.4. Beide sind im Auto bewährt. Neu ist **v1.6** für das
+fertige CarPlay **2026.12.19**: mit Tempolimit-Schild, Titel im Head-up-Display und der Firmware `B1009-500-1019C`. Sie ist eine **Vorabversion** zum
+Ausprobieren. Es gibt sie auch nur für Android Auto, ohne CarPlay. Mit CarPlay 2026.12.19-pr2 bleibt es bei v1.5.1.
 
 | Version | CarPlay auf dem CIC | Android Auto auf dem CIC | Stand |
 |---|---|---|---|
-| **[v1.5.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.5.1)** | 2026.12.19-pr2, oder **ohne CarPlay** | AAPlugin 1.1.3 | **neu**. Die Funktionen laufen in einer privaten Fassung im E60. Diese Fassung selbst ist bisher nur am PC gestartet, [Rückmeldungen](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) sind willkommen |
+| **[v1.6](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.6)** | **2026.12.19**, oder **ohne CarPlay** | AAPlugin 1.1.3 oder 1.1.4-rc2 | **Vorabversion**. Schild und Pfeile laufen in einer privaten Fassung im E60 535d und im F02. Diese Fassung selbst ist bisher nur am PC gestartet, [Rückmeldungen](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) sind willkommen |
+| **[v1.5.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.5.1)** | 2026.12.19-pr2, oder **ohne CarPlay** | AAPlugin 1.1.3 | Die Funktionen laufen in einer privaten Fassung im E60. Diese Fassung selbst ist bisher nur am PC gestartet, [Rückmeldungen](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) sind willkommen |
 | **[v1.3](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.3)** | 2026.12.19-pr2 | AAPlugin 1.1.3, wenn gewünscht | **empfohlen**, Android Auto mit Google Maps im E60 getestet |
 | **[v1.4](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.4)** | **ohne CarPlay** | AAPlugin 1.1.3 | **nur für Android Auto ohne CarPlay**, in einem E61 (2008) und einem F13 (2012) getestet |
 | **[v1.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.1)** | 2026.12.16 | – | Apple Maps im E60 auf der Straße getestet |
 | [v1.2](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.2) | 2026.12.19-pr2 | AAPlugin 1.1.3 | durch v1.3 ersetzt |
 
 > [!IMPORTANT]
-> **Für v1.1 bis v1.3 und `carplay-hud-v1.5.1.zip` muss CarPlay vorher schon installiert sein und laufen.** Dieses Projekt rüstet kein CarPlay nach, es bringt nur die
+> **Für v1.1 bis v1.3, `carplay-hud-v1.5.1.zip` und `carplay-hud-v1.6.zip` muss CarPlay vorher schon installiert sein und laufen.** Dieses Projekt rüstet kein CarPlay nach, es bringt nur die
 > Navigation von CarPlay ins Head-up-Display. Installiere zuerst [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi)
 > und prüfe, dass CarPlay auf dem CIC funktioniert. Erst danach kommt dieses Projekt dazu.
 
@@ -34,6 +36,35 @@ beide Fälle: Sie lohnt sich vor allem für F-Modelle und wenn du etwas ausprobi
 *Testbild im E60. Darunter eine am PC berechnete Vorschau, keine Fotos:*
 
 ![Vorschau der Pfeile](docs/arrows.png)
+
+## Neu in v1.6
+
+![Vorschau: Schild und Titel](docs/v1.6.png)
+
+*Am PC berechnete Vorschau, kein Foto. Die Farben macht das Head-up-Display selbst.*
+
+- **Eigene Seite am Navi:** Unter **Einstellungen > HUD Settings** schaltest du alles im Auto ein und aus, in der Sprache des CIC. Eine Zeile zeigt, was das
+  HUD gerade macht. Dateien auf dem Stick braucht es dafür nicht mehr. Bisher nur im Emulator geprüft
+- **Tempolimit-Schild** neben dem Pfeil, auf Wunsch auch ohne Route. Das Limit kommt aus der Karte von BMWs Navigation, nicht aus einer Kamera. Mit alten
+  Karten fehlen neue Limits, Baustellen kennt sie nicht. **Es gilt immer das Schild an der Straße.** Idee, Ring und Leseweg sind von
+  [mr-perfekt/bmw-e60-hud-sli](https://github.com/mr-perfekt/bmw-e60-hud-sli). Geht mit `B1107`, nicht mit `B1009-500-1019C`
+- **Titel und Interpret** von CarPlay und Android Auto, dort, wo sonst der Straßenname steht. Eine Route geht immer vor. Ein neues Lied steht 8 Sekunden da, danach kommt
+  die Ladedruck-Uhr wieder. Ohne die Uhr bleibt der Titel stehen, solange das Lied läuft. Das HUD muss dafür nicht extra codiert werden. In keinem Auto
+  geprüft. In F-Modellen hat nicht jedes Kombi Platz für die Zeile
+- **Firmware `B1009-500-1019C`** (E60, E61 und E9x von 2010): Pfeil, Straße, Entfernung und Balken. Gebaut aus dem Bericht eines Autos und **in keinem Auto
+  geprüft**. Das Plugin sieht vorher selbst nach, ob alles passt. Endet HmiMain dreimal kurz nach dem ersten Bild, bleibt das HUD aus
+- **F-Modelle:** Pfeil und Schild stehen unter der Entfernung, auf Wunsch größer. Die Einheit hinter der Zahl verschwand manchmal, sie wird jetzt
+  nachgeschrieben
+- **BMW-Navi nicht freigeschaltet:** Manche Navis sagen dann nie, ob sie gerade führen, und das HUD blieb dunkel. Jetzt zeichnet das Plugin nach 45 Sekunden
+  trotzdem. Im Auto noch nicht bestätigt
+- **Neben anderen Plugins:** Schreibt noch ein Plugin ins HUD, zum Beispiel [bmw-e60-hud-info](https://github.com/mr-perfekt/bmw-e60-hud-info), laufen jetzt
+  beide. Bis v1.5.1 blieb unser HUD-Teil dann aus
+- **Android Auto ohne CarPlay:** `androidauto-hud-only-v1.6.zip` hat dieselbe Seite und dieselben Funktionen. Den Eintrag „HUD Android Auto“ unter Multimedia gibt es
+  dort nicht mehr
+- **CarPlay 2026.12.19**, die fertige Version, und **AAPlugin 1.1.4-rc2** zusätzlich zu 1.1.3
+
+Schild, Titel, Ladedruck-Uhr und große Ansicht sind **am Anfang aus**. Eingeschaltet wird alles im Auto unter **Einstellungen > HUD Settings**, siehe
+[Einstellungen](docs/EINBAU.md#einstellungen-ab-v16).
 
 ## Neu in v1.5.1
 
@@ -94,7 +125,7 @@ Die Reihenfolge ist fest: BMW-Navi vor CarPlay vor Android Auto.
 | Android Auto | Pfeile im E60 mit v1.3 und im E70 mit v1.2 |
 | Android Auto ohne CarPlay | v1.4 im E61: Menü, Pfeil, Straßenname (auch kyrillisch) und Balken. Im F13 auf der Straße getestet: Pfeil, Straßenname (auch griechisch), Entfernung und Balken. Ist das HUD aus, erscheint die Navigation dort im Kombiinstrument. In F-Modellen hat der Straßenname nur eine Zeile, lange Namen werden abgeschnitten (ab v1.5 passend und mit drei Punkten) |
 | Apple Maps | mit v1.1 auf der Straße: Pfeil, Straße, Entfernung, zweizeilige Straßennamen, Ausfahrtnummer im Kreisverkehr, Ausblenden am Ende der Route |
-| Noch nicht einzeln im Auto geprüft | v1.5 und v1.5.1 in dieser Fassung, `arrows-own.on`, andere Sprachen als Deutsch und Englisch, Straßenname in F-Modellen mit CarPlay |
+| Noch nicht einzeln im Auto geprüft | v1.5, v1.5.1 und v1.6 in dieser Fassung, Titel im HUD, `B1009-500-1019C`, `arrows-own.on`, andere Sprachen als Deutsch und Englisch, Straßenname in F-Modellen mit CarPlay |
 | Karten-Apps | Apple Maps und Google Maps bestätigt, beide mit Balken. Waze im E61 und im F13 bestätigt (v1.4), Yandex Navigator laut Rückmeldung (v1.2) |
 
 Das ist ein Hobbyprojekt ohne Garantie. Es verändert die Software der Headunit. Benutzung auf eigene Gefahr. Verlass
@@ -127,7 +158,7 @@ erst ab v1.3.
 
 ## Das wird gebraucht
 
-Ohne CarPlay (v1.4 und `androidauto-hud-only-v1.5.1.zip`) nur ein installiertes und laufendes AAPlugin 1.1.3 und Punkt 3. Mit CarPlay:
+Ohne CarPlay (`androidauto-hud-only-*.zip`) nur ein installiertes und laufendes AAPlugin 1.1.3, mit v1.6 auch 1.1.4-rc2, und Punkt 3. Mit CarPlay:
 
 1. **Zuerst CarPlay:** ein bereits installiertes und laufendes CarPlay-Plugin aus [bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), samt der dort
    beschriebenen Codierung
@@ -143,9 +174,9 @@ Ohne CarPlay (v1.4 und `androidauto-hud-only-v1.5.1.zip`) nur ein installiertes 
 
 ## Einbauen
 
-Am einfachsten geht es mit der fertigen Datei: `carplay-hud-v1.3.zip` oder `carplay-hud-v1.5.1.zip` für CarPlay 2026.12.19-pr2 oder `carplay-hud-v1.1.zip` für
-CarPlay 2026.12.16. Sie wird auf den vorhandenen CarPlay-Stick kopiert. Ohne CarPlay ist es `androidauto-hud-only-v1.4.zip` oder
-`androidauto-hud-only-v1.5.1.zip` auf einem eigenen, leeren Stick. Schritt für Schritt, mit Versionsprüfung und Rückweg: **[docs/EINBAU.md](docs/EINBAU.md)**
+Am einfachsten geht es mit der fertigen Datei: `carplay-hud-v1.3.zip` oder `carplay-hud-v1.5.1.zip` für CarPlay 2026.12.19-pr2, `carplay-hud-v1.6.zip` für
+CarPlay 2026.12.19 oder `carplay-hud-v1.1.zip` für CarPlay 2026.12.16. Sie wird auf den vorhandenen CarPlay-Stick kopiert. Ohne CarPlay ist es `androidauto-hud-only-v1.4.zip` oder
+`androidauto-hud-only-v1.6.zip` auf einem eigenen, leeren Stick. Schritt für Schritt, mit Versionsprüfung und Rückweg: **[docs/EINBAU.md](docs/EINBAU.md)**
 
 ## Selbst bauen
 
@@ -164,12 +195,15 @@ Für v1.4 zusätzlich `patches/v1.4/*.patch` und beim Bauen `CPL_HUD_ONLY=1.4` s
 
 Für v1.5 zusätzlich zu v1.2 bis v1.4 die Dateien aus `patches/v1.5/`, `patches/v1.5.1/` und `androidauto/cicaalive/`. Ohne CarPlay `CPL_HUD_ONLY=1.5.1` setzen.
 
+Für v1.6 `git checkout 2026.12.19` und dann nur `patches/v1.6/*.patch` und `androidauto/cicaalive/0002*.patch`. Darin ist alles bis v1.5.1 schon enthalten.
+Ohne CarPlay `CPL_HUD_ONLY=1.6` setzen.
+
 Für v1.1 stattdessen `git checkout 0c9c3b1` und die Dateien aus `patches/v1.1/`. Der Teil für Android Auto steht in
 [androidauto/](androidauto/).
 
 ## Einschalten
 
-Die Dateien aus `stick/CPLSET/` auf den CarPlay-Stick in den Ordner `CPLSET` legen. Steht dort schon eine
+Die Dateien aus `stick/CPLSET/` (Stand v1.6) auf den CarPlay-Stick in den Ordner `CPLSET` legen. Steht dort schon eine
 `switches.list`, die Zeilen aus unserer Datei ergänzen. In der fertigen Datei ist das schon erledigt. Zum
 Ausschalten siehe [Rückweg](docs/EINBAU.md#5-rückweg).
 
@@ -196,6 +230,8 @@ Wie das HUD angesprochen wird, steht in [docs/PROTOKOLL.md](docs/PROTOKOLL.md).
 - [seriyodessit](https://github.com/seriyodessit/bmw-cic-androidauto), der Android Auto im HUD seines E61 (Firmware `0947B`) auf die
   Straße gebracht hat. Von ihm wissen wir, was Google Maps und Waze wirklich senden
 - [FullBashes](https://github.com/FullBashes/bmw-cic-mmi) für den Befehl des Balkens
+- [mr-perfekt](https://github.com/mr-perfekt) für das [Tempolimit-Schild](https://github.com/mr-perfekt/bmw-e60-hud-sli) und die Anregung, den Titel im HUD zu
+  zeigen
 - [@virus20042006](https://github.com/virus20042006) für die erste Rückmeldung aus einem E70
 - **Claude**, die KI von [Anthropic](https://www.anthropic.com), für die Hilfe bei Analyse, Code und Anleitung. Getestet hat
   alles ein Mensch im echten Auto
@@ -206,7 +242,7 @@ Copyright (C) 2026 [Pedro98XX](https://github.com/Pedro98XX) und die in [NOTICE]
 und weitergeben. Lass dabei bitte die Urheberhinweise und Lizenztexte drin, schreib dazu, was du geändert hast, und gib den Quellcode mit weiter.
 
 GPL-3.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Ausnahme: Der Ordner [androidauto/](androidauto/), die Datei
-`androidauto-hud-v1.3.zip`, die Ordner `HUD-AA` und `AAP` in `androidauto-hud-only-v1.*.zip` und das Programm `CPL/cicaalive` in `carplay-hud-v1.5.1.zip` stehen wie AAPlugin unter der PolyForm Noncommercial License 1.0.0, also nur nichtkommerziell. Kein Produkt von BMW oder Apple und nicht mit ihnen verbunden.
+`androidauto-hud-v1.*.zip`, die Ordner `HUD-AA` und `AAP` in `androidauto-hud-only-v1.*.zip` und das Programm `CPL/cicaalive` in `carplay-hud-v1.5.1.zip` und `carplay-hud-v1.6.zip` stehen wie AAPlugin unter der PolyForm Noncommercial License 1.0.0, also nur nichtkommerziell. Kein Produkt von BMW oder Apple und nicht mit ihnen verbunden.
 BMW, Apple, CarPlay, Apple Maps, Android Auto, Google Maps und Waze sind Marken ihrer Inhaber. BMW-Firmware ist nicht enthalten.
 
 ---
@@ -219,19 +255,21 @@ street name and distance. Built as an extension of the CarPlay plugin from
 [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto). The first picture at the top is a test image in the car.
 The second one is a preview of the arrows, drawn on a PC.
 
-**Which version?** With CarPlay on the CIC v1.3, with Android Auto only, without CarPlay, v1.4. Both are proven in cars. **v1.5.1** is new and covers
-both cases: it is worth it above all for F models and if you like to try things.
+**Which version?** With CarPlay on the CIC v1.3, with Android Auto only, without CarPlay, v1.4. Both are proven in cars. **v1.6** is new, for the final
+CarPlay **2026.12.19**: with a speed limit sign, the song in the head-up display and the firmware `B1009-500-1019C`. It is a **pre-release** to try out.
+There is a version for Android Auto only, without CarPlay, too. With CarPlay 2026.12.19-pr2 stay with v1.5.1.
 
 | Version | CarPlay on the CIC | Android Auto on the CIC | Status |
 |---|---|---|---|
-| **[v1.5.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.5.1)** | 2026.12.19-pr2, or **without CarPlay** | AAPlugin 1.1.3 | **new**. Its functions run in an E60 in a private build. This build itself has only been started on a PC so far, [reports](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) are welcome |
+| **[v1.6](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.6)** | **2026.12.19**, or **without CarPlay** | AAPlugin 1.1.3 or 1.1.4-rc2 | **pre-release**. The sign and the arrows run in a private build in an E60 535d and an F02. This build itself has only been started on a PC so far, [reports](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) are welcome |
+| **[v1.5.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.5.1)** | 2026.12.19-pr2, or **without CarPlay** | AAPlugin 1.1.3 | Its functions run in an E60 in a private build. This build itself has only been started on a PC so far, [reports](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues) are welcome |
 | **[v1.3](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.3)** | 2026.12.19-pr2 | AAPlugin 1.1.3, if wanted | **recommended**, Android Auto with Google Maps tested in an E60 |
 | **[v1.4](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.4)** | **without CarPlay** | AAPlugin 1.1.3 | **only for Android Auto without CarPlay**, tested in an E61 (2008) and an F13 (2012) |
 | **[v1.1](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.1)** | 2026.12.16 | – | Apple Maps tested on the road in an E60 |
 | [v1.2](https://github.com/Pedro98XX/bmw-cic-hud-carplay/releases/tag/V1.2) | 2026.12.19-pr2 | AAPlugin 1.1.3 | replaced by v1.3 |
 
 > [!IMPORTANT]
-> **For v1.1 to v1.3 and `carplay-hud-v1.5.1.zip` CarPlay must already be installed and working.** This project does not add CarPlay to the car, it only brings
+> **For v1.1 to v1.3, `carplay-hud-v1.5.1.zip` and `carplay-hud-v1.6.zip` CarPlay must already be installed and working.** This project does not add CarPlay to the car, it only brings
 > CarPlay's navigation to the head-up display. First install [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi)
 > and make sure CarPlay runs on your CIC. Only then add this project.
 
@@ -240,6 +278,32 @@ both cases: it is worth it above all for F models and if you like to try things.
 > CIC with activated navigation): the menu, the arrow, the street name and the bar all work. The same evening an F13 from 2012
 > was reported to work, too. It only needs AAPlugin 1.1.3.
 > This is **v1.4**, see [Installation without CarPlay](docs/INSTALL.md#6-android-auto-only-without-carplay-v14).
+
+### New in v1.6
+
+There is a preview of the sign and the song [further up](docs/v1.6.png), calculated on a PC, not a photo.
+
+- **Its own page on the CIC:** under **Settings > HUD Settings** you switch everything on and off in the car, in the language of the CIC. One line shows what the
+  HUD is doing. No more files on the stick for that. Only checked in an emulator so far
+- **Speed limit sign** beside the arrow, if you like without a route, too. The limit comes from the map of BMW's navigation, not from a camera. With old maps
+  new limits are missing, and it knows no road works. **The sign on the road always counts.** The idea, the ring and the way to read the limit are by
+  [mr-perfekt/bmw-e60-hud-sli](https://github.com/mr-perfekt/bmw-e60-hud-sli). Works with `B1107`, not with `B1009-500-1019C`
+- **Title and artist** from CarPlay and Android Auto, in the place of the street name. A route always goes first. A new song is there for 8 seconds, then the boost gauge comes
+  back. Without the gauge the title stays for as long as the song plays. The HUD needs no extra coding for it. Not checked in any car. In F models not every
+  instrument cluster has room for the line
+- **Firmware `B1009-500-1019C`** (E60, E61 and E9x from 2010): arrow, street, distance and bar. Built from a car's report and **not checked in any car**. The
+  plugin looks by itself whether everything fits. If HmiMain ends three times soon after the first picture, the HUD stays off
+- **F models:** arrow and sign are below the distance, larger if you like. The unit behind the number sometimes vanished, it is now written again
+- **BMW's navigation not activated:** some never say then whether they are guiding, and the HUD stayed dark. Now the plugin draws after 45 seconds anyway. Not
+  confirmed in a car yet
+- **Beside other plugins:** if another plugin writes to the HUD, for example [bmw-e60-hud-info](https://github.com/mr-perfekt/bmw-e60-hud-info), both work
+  now. Up to v1.5.1 our HUD part stayed off then
+- **Android Auto without CarPlay:** `androidauto-hud-only-v1.6.zip` has the same page and the same functions. The entry "HUD Android Auto" in the Multimedia menu is
+  gone there
+- **CarPlay 2026.12.19**, the final version, and **AAPlugin 1.1.4-rc2** in addition to 1.1.3
+
+The sign, the song, the boost gauge and the large view are **off at first**. You switch everything on in the car under **Settings > HUD Settings**, see
+[Options](docs/INSTALL.md#options-from-v16-on).
 
 ### New in v1.5.1
 
@@ -300,7 +364,7 @@ The order is fixed: BMW's navigation, then CarPlay, then Android Auto.
 | Android Auto | arrows in the E60 with v1.3 and in the E70 with v1.2 |
 | Android Auto without CarPlay | v1.4 in the E61: menu, arrow, street name (Cyrillic, too) and bar. In the F13, tested on the road: arrow, street name (Greek, too), distance and bar. With the head-up display off, the guidance shows up in the instrument cluster there. F models have one line for the street name, long names are cut (from v1.5 on to fit, with three dots) |
 | Apple Maps | on the road with v1.1: arrow, street, distance, two-line street names, roundabout exit number, clearing at the end of the route |
-| Not yet checked one by one in a car | v1.5 and v1.5.1 in this build, `arrows-own.on`, languages other than German and English, the street name in F models with CarPlay |
+| Not yet checked one by one in a car | v1.5, v1.5.1 and v1.6 in this build, the song in the HUD, `B1009-500-1019C`, `arrows-own.on`, languages other than German and English, the street name in F models with CarPlay |
 | Maps apps | Apple Maps and Google Maps confirmed, both with the bar. Waze confirmed in the E61 and the F13 (v1.4), Yandex Navigator according to a report (v1.2) |
 
 This is a hobby project without any warranty. It changes the software of the head unit. Use it at your own risk. While
@@ -341,7 +405,7 @@ The details are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ### What you need
 
-Without CarPlay (v1.4 and `androidauto-hud-only-v1.5.1.zip`) only an installed and working AAPlugin 1.1.3 and point 3. With CarPlay:
+Without CarPlay (`androidauto-hud-only-*.zip`) only an installed and working AAPlugin 1.1.3, with v1.6 also 1.1.4-rc2, and point 3. With CarPlay:
 
 1. **CarPlay first:** an already installed and working CarPlay plugin from [bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), including the coding described
    there
@@ -356,9 +420,9 @@ Without CarPlay (v1.4 and `androidauto-hud-only-v1.5.1.zip`) only an installed a
 
 ### Install
 
-The easiest way is the ready-made file: `carplay-hud-v1.3.zip` or `carplay-hud-v1.5.1.zip` for CarPlay 2026.12.19-pr2 or `carplay-hud-v1.1.zip` for CarPlay
-2026.12.16. It is copied to your existing CarPlay stick. Without CarPlay it is `androidauto-hud-only-v1.4.zip` or
-`androidauto-hud-only-v1.5.1.zip` on an empty stick of its own. Step by step, including the version check and the way back: **[docs/INSTALL.md](docs/INSTALL.md)**
+The easiest way is the ready-made file: `carplay-hud-v1.3.zip` or `carplay-hud-v1.5.1.zip` for CarPlay 2026.12.19-pr2, `carplay-hud-v1.6.zip` for CarPlay 2026.12.19 or
+`carplay-hud-v1.1.zip` for CarPlay 2026.12.16. It is copied to your existing CarPlay stick. Without CarPlay it is `androidauto-hud-only-v1.4.zip` or
+`androidauto-hud-only-v1.6.zip` on an empty stick of its own. Step by step, including the version check and the way back: **[docs/INSTALL.md](docs/INSTALL.md)**
 
 ### Build it yourself
 
@@ -377,12 +441,15 @@ For v1.4 also apply `patches/v1.4/*.patch` and set `CPL_HUD_ONLY=1.4` for the bu
 
 For v1.5 apply the files in `patches/v1.5/`, `patches/v1.5.1/` and `androidauto/cicaalive/` on top of v1.2 to v1.4. Without CarPlay set `CPL_HUD_ONLY=1.5.1`.
 
+For v1.6 use `git checkout 2026.12.19` and then only `patches/v1.6/*.patch` and `androidauto/cicaalive/0002*.patch`. Everything up to v1.5.1 is in there already.
+Without CarPlay set `CPL_HUD_ONLY=1.6`.
+
 For v1.1 use `git checkout 0c9c3b1` and the files in `patches/v1.1/` instead. The Android Auto part is in
 [androidauto/](androidauto/).
 
 ### Switch it on
 
-Copy the files from `stick/CPLSET/` into the `CPLSET` folder of your CarPlay stick. If there already is a `switches.list`,
+Copy the files from `stick/CPLSET/` (as of v1.6) into the `CPLSET` folder of your CarPlay stick. If there already is a `switches.list`,
 add the lines of our file to it. The ready-made file already contains this. To switch it off, see
 [Way back](docs/INSTALL.md#5-way-back).
 
@@ -407,6 +474,8 @@ Reports are welcome. Please include the HmiMain version, the car, its model year
 - [seriyodessit](https://github.com/seriyodessit/bmw-cic-androidauto), who took Android Auto in the HUD of his E61 (firmware `0947B`) on
   the road. From him we know what Google Maps and Waze really send
 - [FullBashes](https://github.com/FullBashes/bmw-cic-mmi) for the bar's command
+- [mr-perfekt](https://github.com/mr-perfekt) for the [speed limit sign](https://github.com/mr-perfekt/bmw-e60-hud-sli) and the inspiration to show the song
+  in the HUD
 - [@virus20042006](https://github.com/virus20042006) for the first report from an E70
 - **Claude**, the AI made by [Anthropic](https://www.anthropic.com), for help with the analysis, the code and the guides. All
   testing in the car was done by a human
@@ -417,5 +486,5 @@ Copyright (C) 2026 [Pedro98XX](https://github.com/Pedro98XX) and the contributor
 project. Please keep the copyright notices and licence texts, say what you changed, and pass on the source code with it.
 
 GPL-3.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Exception: the folder [androidauto/](androidauto/), the file
-`androidauto-hud-v1.3.zip`, the folders `HUD-AA` and `AAP` in `androidauto-hud-only-v1.*.zip` and the program `CPL/cicaalive` in `carplay-hud-v1.5.1.zip` are under the PolyForm Noncommercial License 1.0.0, like AAPlugin, so noncommercial use only. Not a product of BMW or Apple and not affiliated with them. BMW, Apple,
+`androidauto-hud-v1.*.zip`, the folders `HUD-AA` and `AAP` in `androidauto-hud-only-v1.*.zip` and the program `CPL/cicaalive` in `carplay-hud-v1.5.1.zip` and `carplay-hud-v1.6.zip` are under the PolyForm Noncommercial License 1.0.0, like AAPlugin, so noncommercial use only. Not a product of BMW or Apple and not affiliated with them. BMW, Apple,
 CarPlay, Apple Maps, Android Auto, Google Maps and Waze are trademarks of their owners. No BMW firmware is included.

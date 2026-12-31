@@ -2,11 +2,15 @@
 
 | Datei / File | Deutsch | English |
 |---|---|---|
-| [`carplay-hud-v1.5.1.zip`](carplay-hud-v1.5.1.zip) | **Neu**, für CarPlay 2026.12.19-pr2. In dieser Fassung noch nicht im Auto getestet | **New**, for CarPlay 2026.12.19-pr2. This build has not been tested in a car yet |
-| [`androidauto-hud-only-v1.5.1.zip`](androidauto-hud-only-v1.5.1.zip) | **Neu, nur Android Auto, ohne CarPlay** (AAPlugin 1.1.3). Noch nicht im Auto getestet | **New, Android Auto only, without CarPlay** (AAPlugin 1.1.3). Not tested in a car yet |
+| [`carplay-hud-v1.6.zip`](carplay-hud-v1.6.zip) | **Vorabversion**, für CarPlay **2026.12.19**. Tempolimit-Schild, Titel im HUD, eigene Seite unter Einstellungen, `B1009-500-1019C`. In dieser Fassung noch nicht im Auto getestet | **Pre-release**, for CarPlay **2026.12.19**. Speed limit sign, song in the HUD, its own page in Settings, `B1009-500-1019C`. This build has not been tested in a car yet |
+| [`androidauto-hud-v1.6.zip`](androidauto-hud-v1.6.zip), [`-aa1.1.4-rc2`](androidauto-hud-v1.6-aa1.1.4-rc2.zip) | **Vorabversion**, zusätzlich für Android Auto (AAPlugin 1.1.3 oder 1.1.4-rc2), passt zu `carplay-hud-v1.6.zip`. Auch mit Titel und Interpret | **Pre-release**, in addition for Android Auto (AAPlugin 1.1.3 or 1.1.4-rc2), goes with `carplay-hud-v1.6.zip`. With title and artist, too |
+| [`androidauto-hud-only-v1.6.zip`](androidauto-hud-only-v1.6.zip) | **Vorabversion, nur Android Auto, ohne CarPlay** (AAPlugin 1.1.3 oder 1.1.4-rc2). Noch nicht im Auto getestet | **Pre-release, Android Auto only, without CarPlay** (AAPlugin 1.1.3 or 1.1.4-rc2). Not tested in a car yet |
+| [`hud-v1.6-source.zip`](hud-v1.6-source.zip) | Quellcode zu v1.6, zum Einbauen nicht nötig | Source code of v1.6, not needed for the installation |
+| [`carplay-hud-v1.5.1.zip`](carplay-hud-v1.5.1.zip) | Für CarPlay 2026.12.19-pr2. In dieser Fassung noch nicht im Auto getestet | For CarPlay 2026.12.19-pr2. This build has not been tested in a car yet |
+| [`androidauto-hud-only-v1.5.1.zip`](androidauto-hud-only-v1.5.1.zip) | Nur Android Auto, ohne CarPlay (AAPlugin 1.1.3). Noch nicht im Auto getestet | Android Auto only, without CarPlay (AAPlugin 1.1.3). Not tested in a car yet |
 | [`hud-v1.5.1-source.zip`](hud-v1.5.1-source.zip) | Quellcode zu beiden v1.5.1, zum Einbauen nicht nötig | Source code of both v1.5.1 files, not needed for the installation |
 | [`carplay-hud-v1.3.zip`](carplay-hud-v1.3.zip) | **Bewährt**, für CarPlay 2026.12.19-pr2 | **Proven**, for CarPlay 2026.12.19-pr2 |
-| [`androidauto-hud-v1.3.zip`](androidauto-hud-v1.3.zip) | Zusätzlich für Android Auto (AAPlugin 1.1.3), passt zu v1.3 und v1.5. Mit Google Maps im E60 getestet | In addition for Android Auto (AAPlugin 1.1.3), goes with v1.3 and v1.5. Tested in an E60 with Google Maps |
+| [`androidauto-hud-v1.3.zip`](androidauto-hud-v1.3.zip) | Zusätzlich für Android Auto (AAPlugin 1.1.3), passt zu v1.3, v1.5 und v1.6. Mit Google Maps im E60 getestet | In addition for Android Auto (AAPlugin 1.1.3), goes with v1.3, v1.5 and v1.6. Tested in an E60 with Google Maps |
 | [`androidauto-hud-only-v1.4.zip`](androidauto-hud-only-v1.4.zip) | **Nur Android Auto, ohne CarPlay** (AAPlugin 1.1.3). In einem E61 und einem F13 getestet | **Android Auto only, without CarPlay** (AAPlugin 1.1.3). Tested in an E61 and an F13 |
 | [`androidauto-hud-only-v1.4-source.zip`](androidauto-hud-only-v1.4-source.zip) | Quellcode zu v1.4 | Source code of v1.4 |
 | [`carplay-hud-v1.3-source.zip`](carplay-hud-v1.3-source.zip) | Quellcode zu v1.3, zum Einbauen nicht nötig | Source code of v1.3, not needed for the installation |
@@ -27,4 +31,4 @@ Except for `androidauto-hud-only`, CarPlay must already be installed and working
 code only.
 
 Lizenz / licence: GPL-3.0, siehe / see [LICENSE](../LICENSE). `androidauto-hud-v1.*.zip`, the folders `HUD-AA` and `AAP` in
-`androidauto-hud-only-v1.*.zip` und / and `CPL/cicaalive` in `carplay-hud-v1.5.*.zip`: PolyForm Noncommercial 1.0.0, siehe / see [androidauto/](../androidauto/).
+`androidauto-hud-only-v1.*.zip` und / and `CPL/cicaalive` in `carplay-hud-v1.5.*.zip`, `carplay-hud-v1.6.zip`: PolyForm Noncommercial 1.0.0, siehe / see [androidauto/](../androidauto/).

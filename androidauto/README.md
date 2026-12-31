@@ -1,4 +1,4 @@
-# Android Auto im Head-up-Display / in the head-up display (v1.2 to v1.5)
+# Android Auto im Head-up-Display / in the head-up display (v1.2 to v1.6)
 
 **Deutsch:** Diese Patches ändern [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto) 1.1.3 von josemalm32. `libcicaa.so`
 fragt damit beim Handy die Navigation ab und legt Abbiegung, Straße und Entfernung in den gemeinsamen Speicher `/cicaa_nav`.
@@ -10,6 +10,10 @@ CarPlay part of this project does the drawing. Without CarPlay's file `arrows.on
 
 **v1.4** (`androidauto-hud-only`) bringt dieselbe `libcicaa.so` mit und zeichnet ohne CarPlay. **v1.4** contains the same `libcicaa.so` and
 draws without CarPlay.
+
+**v1.6** legt auch Titel und Interpret ab (`/cicaa_lied`), wenn „Lied im HUD“ eingeschaltet ist (Patch `0003`). Für AAPlugin 1.1.4-rc2 liegen die Patches in
+`patches-1.1.4-rc2/`. **v1.6** also leaves title and artist (`/cicaa_lied`) when "Song in the HUD" is on (patch `0003`). The patches for AAPlugin 1.1.4-rc2 are in
+`patches-1.1.4-rc2/`.
 
 ```sh
 git clone --recursive https://github.com/josemalm32/bmw-cic-androidauto
@@ -24,8 +28,8 @@ Einbau / Installation: [Deutsch](../docs/EINBAU.md#3-android-auto-im-hud-ab-v12)
 [English](../docs/INSTALL.md#3-android-auto-in-the-head-up-display-from-v12-on)
 
 **Stand / status:** Die Pfeile laufen in einem E60 und laut [Rückmeldung](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/1) in einem E70 mit
-Yandex Navigator. v1.2 und v1.3 enthalten dieselbe `libcicaa.so`. The arrows work in an E60 and, according to a report, in an E70 with
-Yandex Navigator. v1.2 and v1.3 contain the same `libcicaa.so`.
+Yandex Navigator. v1.2 und v1.3 enthalten dieselbe `libcicaa.so`. Die von v1.6 war noch in keinem Auto. The arrows work in an E60 and, according to a report, in an E70 with
+Yandex Navigator. v1.2 and v1.3 contain the same `libcicaa.so`. The one of v1.6 has not been in a car yet.
 
 Was Google Maps und Waze wirklich senden, hat [seriyodessit](https://github.com/seriyodessit/bmw-cic-androidauto) in seinem E61
 herausgefunden. Sein Code wurde nicht übernommen. What Google Maps and Waze really send was found by seriyodessit in his E61. None
