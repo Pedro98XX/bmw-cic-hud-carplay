@@ -26,6 +26,7 @@ Passt beides nicht zusammen, meldet CarPlay [Installation passt nicht](#carplay-
 | `B1107-501-1121A` | im E60 mit Werks-HUD getestet, im E70 laut Rückmeldung mit v1.2 |
 | `B1107-501-1123B` | Prüfung sollte bestehen, mit Head-up-Display **nicht** getestet |
 | `B1107-501-1123S` | ab v1.2, zum Beispiel F10, F13, F30 mit CIC. Laut Rückmeldung läuft v1.4 in einem F13. Mit CarPlay läuft v1.3 in einem [F02](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/4), dessen Version ist nicht bekannt |
+| `B1107-501-1123Q` | ab v1.6, F10. Pfeil, Straße, Entfernung, Balken und Schild. In keinem Auto geprüft |
 | `B1009-500-1019C` | ab v1.6, E60, E61 und E9x von 2010. Pfeil, Straße, Entfernung und Balken, kein Schild. In keinem Auto geprüft |
 | andere | bleibt aus. Dafür müsste die Version erst ergänzt werden |
 
@@ -202,7 +203,7 @@ stattdessen [Punkt 2](#2-einbau) und [Punkt 3](#3-android-auto-im-hud-ab-v12).
 
 **Voraussetzungen**
 
-- CIC HIGH mit HmiMain `B1107-501-1121A`, `-1123B` oder `-1123S`, ab v1.6 auch `B1009-500-1019C` (ohne Schild). `-1123B` und `-1019C` sind noch nicht im Auto bestätigt
+- CIC HIGH mit HmiMain `B1107-501-1121A`, `-1123B` oder `-1123S`, ab v1.6 auch `-1123Q` und `B1009-500-1019C` (ohne Schild). `-1123B`, `-1123Q` und `-1019C` sind noch nicht im Auto bestätigt
 - originales BMW-Head-up-Display, ab Werk oder nachgerüstet, codiert mit `NAVI_AUSSTATTUNG = low_guiding` (E60/E61/E63/E64). Noch nicht geprüft mit dieser Version: ein nicht freigeschaltetes BMW-Navi (FSC)
 - [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in genau der Version **1.1.3** ist installiert und läuft, mit v1.6 geht auch **1.1.4-rc2**
 

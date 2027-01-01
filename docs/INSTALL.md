@@ -26,6 +26,7 @@ other versions such as 2026.12.19-pr1.
 | `B1107-501-1121A` | tested in an E60 with the factory HUD, and in an E70 with v1.2 according to a report |
 | `B1107-501-1123B` | the check should pass, **not** tested with a head-up display |
 | `B1107-501-1123S` | from v1.2 on, for example F10, F13, F30 with CIC. According to reports v1.4 works in an F13, and v1.3 with CarPlay in an [F02](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/4) whose version is not known |
+| `B1107-501-1123Q` | from v1.6 on, F10. Arrow, street, distance, bar and sign. Not checked in any car |
 | `B1009-500-1019C` | from v1.6 on, E60, E61 and E9x from 2010. Arrow, street, distance and bar, no sign. Not checked in any car |
 | any other | stays off. The version would have to be added first |
 
@@ -201,7 +202,7 @@ This applies to v1.5 and v1.6, too. For a CIC that only has Android Auto. You do
 
 **What you need**
 
-- CIC HIGH with HmiMain `B1107-501-1121A`, `-1123B` or `-1123S`, from v1.6 on also `B1009-500-1019C` (no sign). `-1123B` and `-1019C` are not confirmed in a car yet
+- CIC HIGH with HmiMain `B1107-501-1121A`, `-1123B` or `-1123S`, from v1.6 on also `-1123Q` and `B1009-500-1019C` (no sign). `-1123B`, `-1123Q` and `-1019C` are not confirmed in a car yet
 - an original BMW head-up display, from the factory or retrofitted, coded with `NAVI_AUSSTATTUNG = low_guiding` (E60/E61/E63/E64). Not checked yet with this version: a BMW navigation that is not activated (FSC)
 - [AAPlugin](https://github.com/josemalm32/bmw-cic-androidauto/releases) in exactly version **1.1.3**, installed and working; with v1.6 **1.1.4-rc2** works, too
 

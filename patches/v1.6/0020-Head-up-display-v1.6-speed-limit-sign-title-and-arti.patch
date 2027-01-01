@@ -1,8 +1,8 @@
-From 3d0a73131a6828872725acff8fc48d7504b5035f Mon Sep 17 00:00:00 2001
+From 7506411b303fbddd90ced04a7436ce028b15ee7a Mon Sep 17 00:00:00 2001
 From: Pedro98XX <372350114+Pedro98XX@users.noreply.github.com>
 Date: Thu, 31 Dec 2026 16:24:48 +0100
-Subject: [PATCH] Head-up display v1.6: speed limit sign, title and artist, one
- more head unit software
+Subject: [PATCH] Head-up display v1.6: speed limit sign, title and artist, two
+ more head unit softwares
 
 All head-up display changes of bmw-cic-hud-carplay up to v1.5.1, put onto CarPlay 2026.12.19 (11a51cf), and new:
 - a page "HUD Settings" in the CIC's own Settings switches all of it on and off (a second pluginApp in CPPlugin.xml)
@@ -11,6 +11,7 @@ All head-up display changes of bmw-cic-hud-carplay up to v1.5.1, put onto CarPla
 - the speed limit of the map in BMW's navigation as a sign; idea, ring and where to read it:
   mr-perfekt/bmw-e60-hud-sli (GPL-3.0), the digits are our own
 - title and artist of what CarPlay or Android Auto plays, in the street's line; a route goes first, then a new song, then the gauge
+- HmiMain B1107-501-1123Q, from the report of an F10: 1123S's code, one word of data apart
 - HmiMain B1009-500-1019C, built from a car's own report; its code is looked at in the car before anything is used
 - another plugin may be in the same two entries of HmiMain's tables: both are asked
 - a BMW navigation that is not activated never says whether it guides: after 45 s the phone's arrows are drawn anyway
@@ -36,7 +37,7 @@ the bar's command was found by FullBashes.
  cpl/src/plugin/CPPlugin.xml               |   70 ++
  cpl/src/plugin/aa_guidance.h              |   93 ++
  cpl/src/plugin/aa_song.h                  |   29 +
- cpl/src/plugin/cpl_hmi.cpp                | 1035 ++++++++++++++++++++-
+ cpl/src/plugin/cpl_hmi.cpp                | 1052 ++++++++++++++++++++-
  cpl/src/plugin/hud_arrow.h                |  752 +++++++++++++++
  cpl/src/plugin/hud_limit.h                |  110 +++
  cpl/src/plugin/hud_menu.h                 |  122 +++
@@ -44,7 +45,7 @@ the bar's command was found by FullBashes.
  cpl/stick/CPLSET/switches.list            |    6 +
  cpl/tools/build.py                        |    9 +-
  cpl/tools/hud_profile.py                  |  252 +++++
- 26 files changed, 3924 insertions(+), 24 deletions(-)
+ 26 files changed, 3941 insertions(+), 24 deletions(-)
  create mode 100644 cpl/docs/cluster-arrows.png
  create mode 100644 cpl/installer/hud_only_copie_scr.plain.sh
  create mode 100644 cpl/src/cic/cpl_boost.c
@@ -6523,7 +6524,7 @@ index 0000000..24c35c0
 +static int aas_plays(const AaSong* a, unsigned now) { return a->alive_ms && now - a->alive_ms < AAS_ALIVE_MS && a->state == 2 && (a->title[0] || a->artist[0]); }
 +#endif
 diff --git a/cpl/src/plugin/cpl_hmi.cpp b/cpl/src/plugin/cpl_hmi.cpp
-index d915e99..944d75b 100644
+index d915e99..d9c5d53 100644
 --- a/cpl/src/plugin/cpl_hmi.cpp
 +++ b/cpl/src/plugin/cpl_hmi.cpp
 @@ -16,6 +16,7 @@
@@ -6579,7 +6580,7 @@ index d915e99..944d75b 100644
      int svs = !abort && svs_needs_tick();
      pthread_mutex_lock(g_auto_mtx);
      g_auto_need_tick = !g_auto_abort && (g_auto_player.active() || voice || g_v.begin_wait || g_rgb_pending);
-@@ -4665,6 +4674,976 @@ static void dark_restore() {
+@@ -4665,6 +4674,993 @@ static void dark_restore() {
      }
  }
  
@@ -6637,6 +6638,22 @@ index d915e99..944d75b 100644
 +    {0x08d08428UL, 0x52, 0xd9eec5fau},
 +    {0x08d08484UL, 0x90, 0x0e9fcb70u},
 +};
++/* B1107-501-1123Q (F10): from the report of a car (issue 24 of bmw-cic-hud-carplay, 31 Dec 2026), nobody of us has the file. The same as 1123S;
++ * in the gateway's only the word at 0x1d8 differs, by 0x20, as its data lies 0x20 lower: 1123S's bytes with that change give this sum. */
++static const HudCode kHudCode1123Q[] = {
++    {0x08ce7ce4UL, 0x3a, 0xf3ddadc0u},
++    {0x08d1fcccUL, 0x2a, 0x8bc69e75u},
++    {0x08d1b770UL, 0xc2, 0xa4112d55u},
++    {0x08d1f34cUL, 0x20, 0x86584b49u},
++    {0x08d1f1fcUL, 0x20, 0x16478591u},
++    {0x08d1b858UL, 0xa6, 0xe98ef3e2u},
++    {0x0820cc80UL, 0x14, 0xed2848d2u},
++    {0x08d17194UL, 0xe8, 0xed3900e7u},
++    {0x08c11640UL, 0x3a, 0xc10c1b1eu},
++    {0x08d094d0UL, 0x3ac, 0x89917d23u},
++    {0x08d08428UL, 0x52, 0xd9eec5fau},
++    {0x08d08484UL, 0x90, 0x0e9fcb70u},
++};
 +/* B1009-500-1019C (E60 / E61 / E9x of 2010): from a car's report of 31 Dec 2026 (HUD-SUCHE), nobody of us has the file. Ten are the
 + * same bytes; the two with 0 are a little different and looked at where they are (hud_in_shape, hud_gate_shape). */
 +static const HudCode kHudCode1019C[] = {
@@ -6666,6 +6683,7 @@ index d915e99..944d75b 100644
 +    {"B1107-501-1123B", kHudCode1123B, 0x08d0c960UL, kHudNav1107},
 +    {"B1107-501-1121A", kHudCode1121A, 0x08d0c93cUL, kHudNav1107},
 +    {"B1107-501-1123S", kHudCode1123S, 0x08d0dd28UL, kHudNav1107},
++    {"B1107-501-1123Q", kHudCode1123Q, 0x08d0dd28UL, kHudNav1107},
 +    {"B1009-500-1019C", kHudCode1019C, 0x08c0fbc0UL, kHudNav1009},
 +};
 +static const HudCode* g_hud_code = kHudCode1123B;
@@ -7556,7 +7574,7 @@ index d915e99..944d75b 100644
  /* ---- steering-wheel single-button hooks (CPTTButton1 + CTelephoneButton) ----
   * Both proxies share the same SH4 handler layout (ptt_scan.h, no build table):
   *   valid(this,0) -> decode(msg, this+124, 3) -> valid(this,1) -> notify(this+80, this) -> notify(this+112, this)
-@@ -6007,6 +6986,7 @@ static int pos_hook(void* self, void* msg) {
+@@ -6007,6 +7003,7 @@ static int pos_hook(void* self, void* msg) {
      return rc;
  }
  static int gps_hook(void* self, void* msg) {
@@ -7564,7 +7582,7 @@ index d915e99..944d75b 100644
      const GpsRawBuild* b = g_gps_b;
      int rc = ((MsgHandler)b->handler)(self, msg);
      if (rc == 1 && self && msg && *((const unsigned char*)msg + 8) == 0x0c) {
-@@ -6438,6 +7418,7 @@ static void keys_install() {
+@@ -6438,6 +7435,7 @@ static void keys_install() {
      }
      roller_install(self);
      dark_install(self);
@@ -7572,7 +7590,7 @@ index d915e99..944d75b 100644
      tuiv_install(self);
      page_prop_install(self);
      gps_install(self);
-@@ -6457,6 +7438,7 @@ static void keys_restore() {
+@@ -6457,6 +7455,7 @@ static void keys_restore() {
          if (g_key_btn[k].swallowed || g_key_btn[k].held_btn_p1) mfl_btn_release_held(&g_key_btn[k], "skip key", "session end");
      roller_restore();
      dark_restore();
@@ -7580,7 +7598,7 @@ index d915e99..944d75b 100644
      ptt_restore();
      tel_restore();
      tui_key_restore();
-@@ -6785,8 +7767,27 @@ static void ao_wait(int for_usb, int for_settle, long armed, long usb_ms) {
+@@ -6785,8 +7784,27 @@ static void ao_wait(int for_usb, int for_settle, long armed, long usb_ms) {
          if (for_usb ? file_exists(CPL_IO_USB) : ao_settled(armed, usb_ms)) return;
      }
  }
@@ -7608,7 +7626,7 @@ index d915e99..944d75b 100644
      g_ao_off = file_exists(CPL_AUTO_OFF);
      g_ao_crash = file_exists(CPL_AUTO_MARK);
      if (g_ao_crash) clog("auto-open: autostart.run is there (CPPlugin took it for a crash) -> off");
-@@ -6800,6 +7801,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6800,6 +7818,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
         seen not listed; dw_ms: the last change. */
      int dwatch = 0, dw_on = 0, dw_arr = 0, dw_seen = 0, dw_gone = 0;
      long dw_ms = 0;
@@ -7616,7 +7634,7 @@ index d915e99..944d75b 100644
      void* self = dlopen(0, 2);
      if (!g_mme_mtx_ready) g_mme_mtx_ready = pthread_mutex_init(g_mme_mtx, 0) == 0;
      g_mme_t0 = mono_ms();
-@@ -6923,6 +7925,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6923,6 +7942,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
             phone is still there, so there is no unplug to wait for. */
          clamp_install(self);
          clamp_tick();
@@ -7624,7 +7642,7 @@ index d915e99..944d75b 100644
          if (g_clamp_again && !g_cp_polling && !g_ao_running) {
              unsigned long since = (unsigned long)(mono_ms() - g_clamp_again_ms);
              /* asked anew: Clamp R on reset g_ao_fails (a paused Auto-open is on again) after this pass's ao_eval */
-@@ -6937,6 +7940,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6937,6 +7957,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
          }
          /* after this pass's Connect: the database lookup must not delay it */
          mme_pass(on, watching);
@@ -7632,7 +7650,7 @@ index d915e99..944d75b 100644
          ao_wait(st == AO_WAIT && on && !watching && !usb_ms, watching && !ao_settled(armed, usb_ms), armed, usb_ms);
      }
      mme_stop("plugin quit");
-@@ -7006,6 +8010,16 @@ static unsigned set_auto_why(char* b, unsigned n, unsigned cap) {
+@@ -7006,6 +8027,16 @@ static unsigned set_auto_why(char* b, unsigned n, unsigned cap) {
      n = cpl_set_put(b, n, cap, w, g_lang);
      return put_cap(b, n, cap, ")");
  }
@@ -7649,7 +7667,7 @@ index d915e99..944d75b 100644
  static void set_send(void* app) {
      char b[200];
      b[cpl_word_put(b, 0, sizeof b, CPL_W_BTN_SETTINGS, g_lang)] = 0;
-@@ -7026,6 +8040,8 @@ static void set_send(void* app) {
+@@ -7026,6 +8057,8 @@ static void set_send(void* app) {
      b[g_set_failed ? cpl_set_put(b, 0, sizeof b, CPL_S_NOT_SAVED, g_lang) : put_cap(b, 0, sizeof b, " ")] = 0;
      ui(app, SET_M_NOTE, b);
  }
@@ -7658,7 +7676,7 @@ index d915e99..944d75b 100644
  /* Called after every change, by the HMI thread and the auto-open thread: the one that sees another's change come in
   * meanwhile sends again, so the page never keeps an older state. */
  static volatile unsigned g_set_gen = 0;
-@@ -7084,6 +8100,9 @@ static int popups_set(int on) {
+@@ -7084,6 +8117,9 @@ static int popups_set(int on) {
  /* CPPlugin.so's onSetting: i 0..2 = action - 520, 3 = action 525, 4 = 526. Returns 1 when CPPlugin.so is to switch logging (its
   * file and flag). */
  static int set_action(void* app, int i) {
@@ -7668,7 +7686,7 @@ index d915e99..944d75b 100644
      if (i == 0) {
          set_read();
          dark_set(dark_file());
-@@ -7456,15 +8475,19 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
+@@ -7456,15 +8492,19 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
  #ifndef CPL_HMI_HOST_TEST
      hmi_bind_cicplay();
      iba_capture_pu();
@@ -7688,7 +7706,7 @@ index d915e99..944d75b 100644
      if (!g_iba_marshal_ok) clog("pairing: no HMI executor, so no code page: Bluetooth pairs without a code");
      return &kHmiOps;
  }
-@@ -7477,11 +8500,15 @@ extern "C" void cicplay_hmi_lang(int cic_lang) {
+@@ -7477,11 +8517,15 @@ extern "C" void cicplay_hmi_lang(int cic_lang) {
      int lang = cpl_lang_from_cic(cic_lang);
      if (lang == g_lang) return;
      g_lang = lang;
@@ -7704,7 +7722,7 @@ index d915e99..944d75b 100644
  }
  
  /* A status text of CPPlugin.so's own (English): shown translated, and remembered as the newest status line. With
-@@ -7497,6 +8524,12 @@ extern "C" int cicplay_hmi_settings(void* app, int i) {
+@@ -7497,6 +8541,12 @@ extern "C" int cicplay_hmi_settings(void* app, int i) {
      return app && i >= 0 && i < SET_ACTIONS ? set_action(app, i) : 0;
  }
  
@@ -7719,7 +7737,7 @@ index d915e99..944d75b 100644
  extern "C" int cicplay_hmi_run(void (*fn)(void*), void* arg) {
 diff --git a/cpl/src/plugin/hud_arrow.h b/cpl/src/plugin/hud_arrow.h
 new file mode 100644
-index 0000000..601dd0f
+index 0000000..f520c29
 --- /dev/null
 +++ b/cpl/src/plugin/hud_arrow.h
 @@ -0,0 +1,752 @@
@@ -7762,7 +7780,7 @@ index 0000000..601dd0f
 + * (CPHUDRGSDrawer): the middle and the display's size. tools/hud_profile.py finds them in a build's files. */
 +struct HudNav { unsigned long code, vptr, vptr24, vptr76, middle, size;
 +                short second, third, device, connected, kind, areas; };     /* where in the renderer: its other two vtable pointers, its device, connected, kind, and by how much its areas (HUDR_FRAME .. HUDR_ICON2_2) are nearer to its start */
-+static const HudNav kHudNav1107 = {0x089cda2cUL, 0x09ad6238UL, 0x09ad63ecUL, 0x09ad6418UL, 0x09febbd4UL, 0x09febc10UL, 24, 76, 2824, 2848, 2948, 0};   /* B1107-501-1123B and -1121A */
++static const HudNav kHudNav1107 = {0x089cda2cUL, 0x09ad6238UL, 0x09ad63ecUL, 0x09ad6418UL, 0x09febbd4UL, 0x09febc10UL, 24, 76, 2824, 2848, 2948, 0};   /* B1107-501-1121A, -1123B, -1123Q and -1123S */
 +/* B1009-500-1019C (E60 / E61 / E9x of 2010): from a car's own report (HUD-SUCHE, 31 Dec 2026), which has only addresses, distances and
 + * check sums. The areas read there: frame 1, street 2, distance 3, no unit, arrow 4 / 5, bar 6, block 0x82. */
 +static const HudNav kHudNav1009 = {0x08988e9cUL, 0x09a057f0UL, 0x09a0598cUL, 0x09a059b8UL, 0x09edb480UL, 0x09edb4bcUL, 20, 72, 2776, 2800, 2900, 52};

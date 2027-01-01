@@ -8,7 +8,7 @@ Pfeil, Straßenname und Entfernung. Gebaut als Erweiterung des CarPlay-Plugins a
 [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto).
 
 **Welche Version?** Mit CarPlay auf dem CIC v1.3, nur mit Android Auto, ohne CarPlay, v1.4. Beide sind im Auto bewährt. Neu ist **v1.6** für das
-fertige CarPlay **2026.12.19**: mit Tempolimit-Schild, Titel im Head-up-Display und der Firmware `B1009-500-1019C`. Sie ist eine **Vorabversion** zum
+fertige CarPlay **2026.12.19**: mit Tempolimit-Schild, Titel im Head-up-Display und den Firmwares `B1009-500-1019C` und `B1107-501-1123Q`. Sie ist eine **Vorabversion** zum
 Ausprobieren. Es gibt sie auch nur für Android Auto, ohne CarPlay. Mit CarPlay 2026.12.19-pr2 bleibt es bei v1.5.1.
 
 | Version | CarPlay auf dem CIC | Android Auto auf dem CIC | Stand |
@@ -51,6 +51,8 @@ Ausprobieren. Es gibt sie auch nur für Android Auto, ohne CarPlay. Mit CarPlay 
 - **Titel und Interpret** von CarPlay und Android Auto, dort, wo sonst der Straßenname steht. Eine Route geht immer vor. Ein neues Lied steht 8 Sekunden da, danach kommt
   die Ladedruck-Uhr wieder. Ohne die Uhr bleibt der Titel stehen, solange das Lied läuft. Das HUD muss dafür nicht extra codiert werden. In keinem Auto
   geprüft. In F-Modellen hat nicht jedes Kombi Platz für die Zeile
+- **Firmware `B1107-501-1123Q`** (F10): alles wie mit `-1123S`, auch das Schild. Die Werte hat ein Nutzer aus seinem F10 geschickt ([#24](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/24)), sie
+  passen genau zu `-1123S`. Im Auto noch nicht geprüft
 - **Firmware `B1009-500-1019C`** (E60, E61 und E9x von 2010): Pfeil, Straße, Entfernung und Balken. Gebaut aus dem Bericht eines Autos und **in keinem Auto
   geprüft**. Das Plugin sieht vorher selbst nach, ob alles passt. Endet HmiMain dreimal kurz nach dem ersten Bild, bleibt das HUD aus
 - **F-Modelle:** Pfeil und Schild stehen unter der Entfernung, auf Wunsch größer. Die Einheit hinter der Zahl verschwand manchmal, sie wird jetzt
@@ -125,7 +127,7 @@ Die Reihenfolge ist fest: BMW-Navi vor CarPlay vor Android Auto.
 | Android Auto | Pfeile im E60 mit v1.3 und im E70 mit v1.2 |
 | Android Auto ohne CarPlay | v1.4 im E61: Menü, Pfeil, Straßenname (auch kyrillisch) und Balken. Im F13 auf der Straße getestet: Pfeil, Straßenname (auch griechisch), Entfernung und Balken. Ist das HUD aus, erscheint die Navigation dort im Kombiinstrument. In F-Modellen hat der Straßenname nur eine Zeile, lange Namen werden abgeschnitten (ab v1.5 passend und mit drei Punkten) |
 | Apple Maps | mit v1.1 auf der Straße: Pfeil, Straße, Entfernung, zweizeilige Straßennamen, Ausfahrtnummer im Kreisverkehr, Ausblenden am Ende der Route |
-| Noch nicht einzeln im Auto geprüft | v1.5, v1.5.1 und v1.6 in dieser Fassung, Titel im HUD, `B1009-500-1019C`, `arrows-own.on`, andere Sprachen als Deutsch und Englisch, Straßenname in F-Modellen mit CarPlay |
+| Noch nicht einzeln im Auto geprüft | v1.5, v1.5.1 und v1.6 in dieser Fassung, Titel im HUD, `B1009-500-1019C`, `B1107-501-1123Q`, `arrows-own.on`, andere Sprachen als Deutsch und Englisch, Straßenname in F-Modellen mit CarPlay |
 | Karten-Apps | Apple Maps und Google Maps bestätigt, beide mit Balken. Waze im E61 und im F13 bestätigt (v1.4), Yandex Navigator laut Rückmeldung (v1.2) |
 
 Das ist ein Hobbyprojekt ohne Garantie. Es verändert die Software der Headunit. Benutzung auf eigene Gefahr. Verlass
@@ -256,7 +258,7 @@ street name and distance. Built as an extension of the CarPlay plugin from
 The second one is a preview of the arrows, drawn on a PC.
 
 **Which version?** With CarPlay on the CIC v1.3, with Android Auto only, without CarPlay, v1.4. Both are proven in cars. **v1.6** is new, for the final
-CarPlay **2026.12.19**: with a speed limit sign, the song in the head-up display and the firmware `B1009-500-1019C`. It is a **pre-release** to try out.
+CarPlay **2026.12.19**: with a speed limit sign, the song in the head-up display and the firmwares `B1009-500-1019C` and `B1107-501-1123Q`. It is a **pre-release** to try out.
 There is a version for Android Auto only, without CarPlay, too. With CarPlay 2026.12.19-pr2 stay with v1.5.1.
 
 | Version | CarPlay on the CIC | Android Auto on the CIC | Status |
@@ -291,6 +293,8 @@ There is a preview of the sign and the song [further up](docs/v1.6.png), calcula
 - **Title and artist** from CarPlay and Android Auto, in the place of the street name. A route always goes first. A new song is there for 8 seconds, then the boost gauge comes
   back. Without the gauge the title stays for as long as the song plays. The HUD needs no extra coding for it. Not checked in any car. In F models not every
   instrument cluster has room for the line
+- **Firmware `B1107-501-1123Q`** (F10): everything as with `-1123S`, the sign, too. A user sent the values from his F10 ([#24](https://github.com/Pedro98XX/bmw-cic-hud-carplay/issues/24)), they match
+  `-1123S` exactly. Not checked in a car yet
 - **Firmware `B1009-500-1019C`** (E60, E61 and E9x from 2010): arrow, street, distance and bar. Built from a car's report and **not checked in any car**. The
   plugin looks by itself whether everything fits. If HmiMain ends three times soon after the first picture, the HUD stays off
 - **F models:** arrow and sign are below the distance, larger if you like. The unit behind the number sometimes vanished, it is now written again
@@ -364,7 +368,7 @@ The order is fixed: BMW's navigation, then CarPlay, then Android Auto.
 | Android Auto | arrows in the E60 with v1.3 and in the E70 with v1.2 |
 | Android Auto without CarPlay | v1.4 in the E61: menu, arrow, street name (Cyrillic, too) and bar. In the F13, tested on the road: arrow, street name (Greek, too), distance and bar. With the head-up display off, the guidance shows up in the instrument cluster there. F models have one line for the street name, long names are cut (from v1.5 on to fit, with three dots) |
 | Apple Maps | on the road with v1.1: arrow, street, distance, two-line street names, roundabout exit number, clearing at the end of the route |
-| Not yet checked one by one in a car | v1.5, v1.5.1 and v1.6 in this build, the song in the HUD, `B1009-500-1019C`, `arrows-own.on`, languages other than German and English, the street name in F models with CarPlay |
+| Not yet checked one by one in a car | v1.5, v1.5.1 and v1.6 in this build, the song in the HUD, `B1009-500-1019C`, `B1107-501-1123Q`, `arrows-own.on`, languages other than German and English, the street name in F models with CarPlay |
 | Maps apps | Apple Maps and Google Maps confirmed, both with the bar. Waze confirmed in the E61 and the F13 (v1.4), Yandex Navigator according to a report (v1.2) |
 
 This is a hobby project without any warranty. It changes the software of the head unit. Use it at your own risk. While

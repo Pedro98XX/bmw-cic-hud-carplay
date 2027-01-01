@@ -19,6 +19,7 @@ version 3. These changes are under the same licence (LICENSE).
 patches/v1.1/0001-cluster-arrows-m-zeb-PR36.patch is the unchanged commit 6dcd3c5 by m-zeb
 (https://github.com/wdijahah/bmw-cic-mmi/pull/36). patches/v1.2/0001 is his work, put onto 2026.12.19-pr2.
 
+The values for B1107-501-1123Q come from the F10 of issue 24.
 The addresses for B1107-501-1123S come from isaacrivas10, and so does the drawing of the gauge, which
 he allowed to be used here under GPL-3.0 (23 December 2026).
 

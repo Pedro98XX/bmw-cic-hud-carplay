@@ -2,7 +2,7 @@
 
 | Datei / File | Deutsch | English |
 |---|---|---|
-| [`carplay-hud-v1.6.zip`](carplay-hud-v1.6.zip) | **Vorabversion**, für CarPlay **2026.12.19**. Tempolimit-Schild, Titel im HUD, eigene Seite unter Einstellungen, `B1009-500-1019C`. In dieser Fassung noch nicht im Auto getestet | **Pre-release**, for CarPlay **2026.12.19**. Speed limit sign, song in the HUD, its own page in Settings, `B1009-500-1019C`. This build has not been tested in a car yet |
+| [`carplay-hud-v1.6.zip`](carplay-hud-v1.6.zip) | **Vorabversion**, für CarPlay **2026.12.19**. Tempolimit-Schild, Titel im HUD, eigene Seite unter Einstellungen, `B1009-500-1019C`, `B1107-501-1123Q`. In dieser Fassung noch nicht im Auto getestet | **Pre-release**, for CarPlay **2026.12.19**. Speed limit sign, song in the HUD, its own page in Settings, `B1009-500-1019C`, `B1107-501-1123Q`. This build has not been tested in a car yet |
 | [`androidauto-hud-v1.6.zip`](androidauto-hud-v1.6.zip), [`-aa1.1.4-rc2`](androidauto-hud-v1.6-aa1.1.4-rc2.zip) | **Vorabversion**, zusätzlich für Android Auto (AAPlugin 1.1.3 oder 1.1.4-rc2), passt zu `carplay-hud-v1.6.zip`. Auch mit Titel und Interpret | **Pre-release**, in addition for Android Auto (AAPlugin 1.1.3 or 1.1.4-rc2), goes with `carplay-hud-v1.6.zip`. With title and artist, too |
 | [`androidauto-hud-only-v1.6.zip`](androidauto-hud-only-v1.6.zip) | **Vorabversion, nur Android Auto, ohne CarPlay** (AAPlugin 1.1.3 oder 1.1.4-rc2). Noch nicht im Auto getestet | **Pre-release, Android Auto only, without CarPlay** (AAPlugin 1.1.3 or 1.1.4-rc2). Not tested in a car yet |
 | [`hud-v1.6-source.zip`](hud-v1.6-source.zip) | Quellcode zu v1.6, zum Einbauen nicht nötig | Source code of v1.6, not needed for the installation |
